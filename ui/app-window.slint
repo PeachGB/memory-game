@@ -1,0 +1,90 @@
+struct TileData { image: image, image_visible: bool, solved: bool}
+
+component MemoryTile inherits Rectangle {
+    callback clicked;
+    in property <bool> open_curtain;
+    in property <bool> solved;
+    in property <image> icon;
+    in property <length> w;
+
+    width: 64px;
+    height: 64px;
+    background: solved ? #34CE57 : #3960D5;
+    animate background { duration: 800ms; }
+    Image {
+        source: icon;
+        width: parent.width;
+        height: parent.height;
+    }
+
+    Rectangle {
+        background: #193076;
+        x: 0px;
+        width: open_curtain ? 0px : w;
+        height: parent.height;
+        animate width {
+            duration: 250ms;
+            easing: ease-in;
+        }
+    }
+
+    Rectangle {
+        background: #193076;
+        x: open_curtain ? parent.width : w;
+        width: open_curtain ? 0px : w;
+        height: parent.height;
+        animate width {
+            duration: 250ms;
+            easing: ease-in;
+        }
+        animate x {
+            duration: 250ms;
+            easing: ease-in;
+        }
+    }
+
+    TouchArea {
+        clicked => {
+            root.clicked();
+        }
+    }
+}
+
+export component MainWindow inherits Window {
+    width: 326px * 2;
+    height: 326px * 2;
+
+    callback check_if_pair_is_solved();
+    in property <bool> disabled_tiles;
+
+    in-out property <[TileData]> memory_tiles:[
+        { image: @image-url("icons/at.png") },
+        { image: @image-url("icons/balance-scale.png") },
+        { image: @image-url("icons/bicycle.png") },
+        { image: @image-url("icons/bus.png") },
+        { image: @image-url("icons/cloud.png") },
+        { image: @image-url("icons/cogs.png") },
+        { image: @image-url("icons/motorcycle.png") },
+        { image: @image-url("icons/video.png") },
+    ];
+
+    for tile[i] in memory_tiles: MemoryTile {
+        x: (mod(i, 4) * parent.width / 4) + ((parent.width / 80));
+        y: (floor(i / 4) * parent.height / 4);
+        width: (parent.width / 4) - (parent.width / 40);
+        height: (parent.height / 4) - (parent.height / 40);
+        icon: tile.image;
+        open_curtain: tile.image_visible || tile.solved;
+        //window width / 2
+        w: self.width / 2;
+
+        solved: tile.solved;
+
+        clicked => {
+            if (!root.disabled_tiles) {
+                tile.image_visible = true;
+                root.check_if_pair_is_solved()
+            }
+        }
+    }
+}
